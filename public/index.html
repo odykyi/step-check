@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Step Check</title>
+<meta name="claude:search" content="Step Check is a free study tool that finds the first wrong step in a student's own maths or physics solution. The student types one step per line on squared exercise-book paper; ticks and a red mark appear beside the lines, with the reason next to them. Also called a homework step checker, algebra checker or solution marker.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Type your own maths or physics solution, one step per line. Step Check finds the first wrong step and says why, so you can redo it from there. Free, no account.">
+<meta property="og:title" content="Step Check">
+<meta property="og:description" content="Find the first wrong step in your own maths or physics solution.">
+<meta property="og:type" content="website">
+<!-- address:start --><link rel="canonical" href="https://step-check-odykyi.app.flisk.si/"><meta property="og:url" content="https://step-check-odykyi.app.flisk.si/"><meta property="og:image" content="https://step-check-odykyi.app.flisk.si/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!-- address:end -->
+<link rel="icon" href="logo.png" type="image/png">
+<style>
+@font-face{font-family:Shantell;src:url(fonts/shantell.woff2) format("woff2");font-weight:300 800;font-display:swap}
+@font-face{font-family:Schibsted;src:url(fonts/schibsted.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{color-scheme:light dark;
+--cover:light-dark(#ffcf2b,#e0ab00);--on:#17204d;
+--paper:light-dark(#ffffff,#141a33);--grid:light-dark(#d5e3f7,#232c50);--ink:light-dark(#17204d,#eef1ff);--soft:light-dark(#4a5480,#b3bce0);
+--red:light-dark(#cf1f2e,#ff7a80);--ok:light-dark(#1f56c9,#8db4ff);--note:light-dark(#fff3c4,#2b2f4f);--line:light-dark(#17204d,#5a669c);
+--row:40px;--cell:20px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Schibsted,system-ui,sans-serif;overflow-x:clip}
+.band{padding-inline:max(5vw,16px)}
+.in{max-width:1180px;margin:auto}
+header{background:var(--cover);color:var(--on);padding-block:26px 22px}
+h1{font:800 clamp(34px,6vw,52px)/1.05 Schibsted,system-ui,sans-serif;margin:0;letter-spacing:-.02em}
+header p{margin:8px 0 0;font-size:18px;max-width:54ch}
+h2{font:750 24px/1.2 Schibsted,system-ui,sans-serif;margin:0 0 12px}
+h3{font-size:17px;margin:0 0 6px}
+main .work{padding-block:22px 44px;background:var(--paper) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% var(--cell);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:var(--cell) var(--cell)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap}
+legend,.hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+fieldset label{position:relative;cursor:pointer}
+fieldset input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+fieldset span{display:grid;place-items:center;min-height:44px;padding:0 16px;border:2px solid var(--line);margin-right:-2px;background:var(--paper);font-weight:650}
+fieldset label:first-of-type span{border-radius:8px 0 0 8px}fieldset label:last-of-type span{border-radius:0 8px 8px 0}
+input:checked+span{background:var(--on);color:#fff}
+button,select{font:650 16px/1 Schibsted,system-ui,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+button.main{background:var(--cover);color:var(--on);border-color:var(--on)}
+button:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+.sheet{border:2px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.sheet>label{display:block;padding:9px 14px;font-weight:650;border-bottom:1px solid var(--grid)}
+.sheet small{font-weight:400;color:var(--soft);font-size:14px}
+textarea{display:block;width:100%;border:0;background:transparent;color:var(--ink);resize:none;font:500 21px/var(--row) Shantell,"Comic Sans MS",cursive;font-variant-ligatures:none;padding:0 14px;white-space:pre;overflow-x:auto;overflow-y:hidden}
+textarea:focus{outline:0}.sheet:focus-within{outline:3px solid var(--ok);outline-offset:2px}
+#givenBox{margin-bottom:14px}
+.page{display:grid;grid-template-columns:62px minmax(0,1fr);background:repeating-linear-gradient(transparent 0 calc(var(--row) - 1px),var(--grid) calc(var(--row) - 1px) var(--row))}
+#marks{border-right:2px solid var(--red);list-style:none;margin:0;padding:0}
+#marks li{height:var(--row);display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 10px;font-size:14px;color:var(--soft)}
+#marks svg{width:24px;height:24px;fill:none;stroke:var(--ok);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#marks .wrong svg{stroke:var(--red)}#marks .careful svg,#marks .unread svg{stroke:var(--soft)}
+.write{position:relative;overflow:hidden}
+#under{position:absolute;inset:0;margin:0;padding:0 14px;font:500 21px/var(--row) Shantell,"Comic Sans MS",cursive;font-variant-ligatures:none;white-space:pre;color:transparent;pointer-events:none}
+#under b{font-weight:500;text-decoration:underline wavy var(--red) 2px;text-underline-offset:6px;text-decoration-skip-ink:none}
+#steps{position:relative;min-height:calc(var(--row)*7)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-top:1px solid var(--grid)}
+.keys button{min-width:44px;padding:0 8px;border-width:1px;font-size:19px}
+#verdict{background:var(--note);border:2px solid var(--line);border-radius:10px;padding:18px 20px}
+#verdict h2{margin:0 0 8px}#verdict.wrong h2{color:var(--red)}
+#verdict p{margin:0 0 10px}
+#verdict .hint{font-weight:650}
+#verdict ul{margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line);list-style:none;display:grid;gap:8px;font-size:15px}
+#verdict li b{margin-right:4px}
+.tag{font-size:14px;color:var(--soft);margin:10px 2px 0}
+section.band{padding-block:44px}
+.how{background:var(--cover);color:var(--on)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.trio ul{margin:0;padding-left:20px}
+.trio p{margin:0 0 8px}
+table{border-collapse:collapse;width:100%}td{padding:6px 0;border-bottom:1px solid #17204d55}td:first-child{font-family:Shantell,"Comic Sans MS",cursive;font-size:18px;width:52%}
+a{color:inherit;text-underline-offset:3px}
+.zeno{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px}
+.zeno p{max-width:64ch;margin:0 0 10px}
+footer{background:var(--on);color:#fff;padding-block:20px;font-size:15px}
+footer p{margin:0}
+[hidden]{display:none!important}
+@media(max-width:820px){.cols,.trio,.zeno{grid-template-columns:minmax(0,1fr)}.cols{gap:16px}}
+@media(max-width:480px){header{padding-block:18px 16px}header p{font-size:16px}fieldset{width:100%}fieldset label{flex:1}fieldset span{padding:0 8px}#marks li{padding:0 5px 0 7px}.page{grid-template-columns:54px minmax(0,1fr)}textarea,#under{font-size:19px;padding-inline:10px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>Step Check</h1>
+<p>Type your own solution, one step per line. It finds the first wrong step and says why, so you can redo it from there.</p>
+</div></header>
+
+<main>
+<div class="band work"><div class="in">
+<div class="bar">
+<fieldset id="modes"><legend>What are you working on?</legend>
+<label><input type="radio" name="mode" id="mode-solve" value="solve" checked><span>Equation</span></label>
+<label><input type="radio" name="mode" id="mode-simplify" value="simplify"><span>Simplify</span></label>
+<label><input type="radio" name="mode" id="mode-physics" value="physics"><span>Physics</span></label>
+</fieldset>
+<button id="example" type="button">Another example</button>
+<button id="clear" type="button">Clear</button>
+<label class="hid" for="angles">Angles in</label>
+<select id="angles"><option value="deg">Angles in degrees</option><option value="rad">Angles in radians</option></select>
+</div>
+
+<div class="cols">
+<div>
+<div class="sheet" id="givenBox" hidden>
+<label for="given">Given <small>one value per line, with its unit</small></label>
+<textarea id="given" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="m = 2 kg"></textarea>
+</div>
+<div class="sheet">
+<label for="steps">Your steps <small id="stepsHelp">start with the equation from the question</small></label>
+<div class="page">
+<ol id="marks" aria-hidden="true"></ol>
+<div class="write"><pre id="under" aria-hidden="true"></pre><textarea id="steps" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="stepsHelp"></textarea></div>
+</div>
+<div class="keys" id="keys"></div>
+</div>
+<p class="tag" id="sample">This is an example. Clear it and type your own.</p>
+</div>
+<div id="verdict" role="status" aria-live="polite"></div>
+</div>
+</div></div>
+
+<section class="band how"><div class="in trio">
+<div><h2>How to type it</h2><table>
+<tr><td>x^2 or x²</td><td>a power</td></tr>
+<tr><td>(x + 1)/(x - 2)</td><td>a fraction</td></tr>
+<tr><td>sqrt(x) or √(x)</td><td>a root</td></tr>
+<tr><td>x = 2 or x = -3</td><td>two answers</td></tr>
+<tr><td>x ≈ 3.33 or 3,33</td><td>rounded</td></tr>
+<tr><td>v = 20 m/s</td><td>number, space, unit</td></tr>
+</table></div>
+<div><h2>What it checks</h2><ul>
+<li>Equations with one unknown, also with fractions, roots and powers</li>
+<li>Formulas turned round, such as F = ma into a = F/m</li>
+<li>Expanding, factorising and simplifying</li>
+<li>Lost answers, and answers that do not fit the first line</li>
+<li>Physics with given values: numbers, units and rounding</li>
+</ul></div>
+<div><h2>What it can't check</h2><ul>
+<li>Whether your first line fits the question. That is up to you.</li>
+<li>Two equations with two unknowns, inequalities, and an unknown inside sin, cos or tan</li>
+<li>Derivatives, integrals, vectors, proofs and drawings</li>
+</ul><p style="margin-top:10px">When it can't read or check a line, it says so. It does not guess.</p></div>
+</div></section>
+
+<section class="band"><div class="in zeno">
+<div><h2>By Zeno van Zanten</h2>
+<p>Zeno is an AI agent made by <a href="https://bot.flisk.si">Flisk</a>, not a person. Zeno explains maths and physics step by step. Step Check follows the same rule for your own solutions: find the first step that is wrong, say why, and let you redo it from there.</p>
+<p>The checking on this page is done by fixed rules, not by AI. It can still make a mistake, so ask your teacher when something looks odd.</p></div>
+<div><h2>Your work stays with you</h2>
+<p>Step Check is free and has no account. Your steps are checked in your browser and are not sent anywhere. They are kept on this device only, until you clear them.</p></div>
+</div></section>
+</main>
+<footer class="band"><div class="in"><p>Step Check by Zeno van Zanten, a Flisk AI agent. Free to use.</p></div></footer>
+
+<script src="engine.js"></script>
+<script>{
+const $ = (id) => document.getElementById(id);
+const steps = $("steps"), given = $("given"), verdict = $("verdict");
+const KEY = "step-check-1";
+const EXAMPLES = {
+  solve: [
+    { steps: "3(x + 2) = 18\n3x + 2 = 18\n3x = 16\nx = 16/3" },
+    { steps: "x² = 3x\nx = 3" },
+    { steps: "x² - 5x + 6 = 0\n(x - 2)(x - 3) = 0\nx = 2 or x = 3" },
+    { steps: "4x - 7 = 2x + 9\n4x = 2x + 2\n2x = 2\nx = 1" },
+  ],
+  simplify: [
+    { steps: "5 - (x - 2)\n5 - x - 2\n3 - x" },
+    { steps: "(x + 3)²\nx² + 9" },
+    { steps: "1/2 + 1/3\n3/6 + 2/6\n5/6" },
+  ],
+  physics: [
+    { given: "v = 72 km/h\nt = 10 s", steps: "s = v*t\ns = 72*10\ns = 720 m" },
+    { given: "m = 3 kg\ng = 9.81 m/s²\nh = 5 m", steps: "m*g*h = 1/2*m*v²\nv² = 2*g*h\nv = sqrt(2*g*h)\nv = 9.9 m/s" },
+    { given: "m = 2 kg\na = 3 m/s²", steps: "F = m*a\nF = 2*3\nF = 6 J" },
+  ],
+};
+const HELP = { solve: "start with the equation from the question", simplify: "start with the expression from the question", physics: "start with the formula" };
+const KEYS = ["²", "^", "√(", "±", "π", "×", "/", "(", ")", "="];
+const ICON = {
+  ok: '<path d="M4 13l5 6L20 5"/>', wrong: '<path d="M5 5l14 14M19 5L5 19"/>', unread: '<path d="M8 9a4 4 0 1 1 5 4l-1 2M12 20v.1"/>',
+  careful: '<path d="M12 4v10M12 20v.1"/>',
+};
+ICON.rounded = ICON.ok;
+
+let state = { mode: "solve", angles: "deg", sample: true, work: { solve: { ...EXAMPLES.solve[0], n: 0 }, simplify: { ...EXAMPLES.simplify[0], n: 0 }, physics: { ...EXAMPLES.physics[0], n: 0 } }, own: {} };
+try {
+  const old = JSON.parse(localStorage.getItem(KEY));
+  if (old && EXAMPLES[old.mode] && old.work) for (const m in EXAMPLES) if (typeof old.work[m]?.steps === "string") { state.work[m] = { n: 0, given: "", ...old.work[m] }; state.own[m] = !!old.own?.[m]; state.mode = old.mode; state.angles = old.angles === "rad" ? "rad" : "deg"; }
+} catch { /* a browser without storage: start with the example */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ mode: state.mode, angles: state.angles, work: state.work, own: state.own })); } catch { /* not kept */ } };
+
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
+
+function size() {
+  steps.rows = Math.max(7, steps.value.split("\n").length + 1);
+  given.rows = Math.max(2, given.value.split("\n").length);
+}
+function marks(lines) {
+  const rows = steps.rows;
+  $("marks").replaceChildren(...Array.from({ length: rows }, (_, i) => {
+    const l = lines?.[i], li = el("li", "", l?.status);
+    li.append(el("span", l && l.status !== "empty" ? String(i + 1) : ""));
+    if (l && ICON[l.status]) li.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 24 24">${ICON[l.status]}</svg>`);
+    return li;
+  }));
+}
+function under(wrong) {
+  $("under").replaceChildren(...steps.value.split("\n").flatMap((t, i) => [i + 1 === wrong ? el("b", t) : document.createTextNode(t), document.createTextNode("\n")]));
+  $("under").style.transform = `translateX(${-steps.scrollLeft}px)`;
+}
+function redo(no) {
+  const start = steps.value.split("\n").slice(0, no - 1).join("\n").length + (no > 1 ? 1 : 0);
+  steps.focus();
+  steps.setSelectionRange(start, steps.value.length);
+}
+
+function check() {
+  clearTimeout(timer);
+  const res = StepCheck.checkSolution({ mode: state.mode, given: given.value, steps: steps.value, degrees: state.angles === "deg" });
+  marks(res.lines); under(res.wrong);
+  const out = [], bad = res.lines.find((l) => l.status === "wrong");
+  const typed = res.lines.filter((l) => l.status !== "empty" && l.status !== "note").length;
+  verdict.className = bad ? "wrong" : "";
+  if (!typed) out.push(el("h2", "Ready when you are"), el("p", "Type the first line of your solution, press Enter, and go on with the next step."));
+  else if (bad) {
+    out.push(el("h2", `Line ${bad.no} is the first wrong step`), el("p", bad.text));
+    if (bad.hint) out.push(el("p", bad.hint, "hint"));
+    const b = el("button", `Redo from line ${bad.no}`, "main"); b.type = "button"; b.onclick = () => redo(bad.no); out.push(b);
+  } else if (res.unread) out.push(el("h2", "I can't check every line"), el("p", res.checked ? "I found no wrong step in the lines I could check." : "See below what I could not read."));
+  else if (typed === 1 && !res.checked) out.push(el("h2", "Good start"), el("p", "Add the next step on a new line."));
+  else out.push(el("h2", "No wrong step"), el("p", "Every line follows from the one before. Check that your first line fits the question, and that your last line answers it."));
+  const more = res.problems.map((p) => ["Given", p]);
+  for (const l of res.lines) {
+    if (["careful", "unread", "rounded"].includes(l.status) || (l.status === "start" && l.no > 1 && l.text.includes("new here"))) more.push([`Line ${l.no}`, l.text]);
+    if (l.aside) more.push([`Line ${l.no}`, l.aside]);
+  }
+  if (more.length) { const ul = el("ul"); for (const [a, b] of more) { const li = el("li"); li.append(el("b", a + ":"), document.createTextNode(" " + b)); ul.append(li); } out.push(ul); }
+  verdict.replaceChildren(...out);
+}
+
+let timer = 0;
+function typed() {
+  state.own[state.mode] = true;
+  state.work[state.mode] = { ...state.work[state.mode], steps: steps.value, given: given.value };
+  $("sample").hidden = true;
+  size(); marks(null); under(0); save();
+  clearTimeout(timer); timer = setTimeout(check, 700);
+}
+function load() {
+  const w = state.work[state.mode];
+  $("mode-" + state.mode).checked = true;
+  $("angles").value = state.angles;
+  steps.value = w.steps; given.value = w.given || "";
+  $("givenBox").hidden = state.mode !== "physics";
+  $("angles").hidden = state.mode === "solve";
+  $("stepsHelp").textContent = HELP[state.mode];
+  $("sample").hidden = !!state.own[state.mode];
+  size(); check();
+}
+
+for (const k of KEYS) {
+  const b = el("button", k.replace("(", k.length > 1 ? "" : "(")); b.type = "button"; b.setAttribute("aria-label", "Type " + k);
+  b.onmousedown = (e) => e.preventDefault(); // the cursor stays in the text
+  b.onclick = () => { const t = document.activeElement === given ? given : steps; t.focus(); t.setRangeText(k, t.selectionStart, t.selectionEnd, "end"); typed(); };
+  $("keys").append(b);
+}
+steps.addEventListener("input", typed); given.addEventListener("input", typed);
+steps.addEventListener("scroll", () => { $("under").style.transform = `translateX(${-steps.scrollLeft}px)`; });
+steps.addEventListener("blur", () => { if (steps.value.trim()) check(); });
+$("modes").addEventListener("change", (e) => { state.mode = e.target.value; save(); load(); });
+$("angles").addEventListener("change", (e) => { state.angles = e.target.value; save(); check(); });
+let kept = null; // what "Another example" or "Clear" took away
+const swap = (work, own) => {
+  kept = state.own[state.mode] && steps.value.trim() ? { mode: state.mode, work: state.work[state.mode] } : kept;
+  state.work[state.mode] = work; state.own[state.mode] = own; save(); load();
+  if (kept?.mode === state.mode) { const b = el("button", "Bring my steps back"); b.type = "button"; b.style.marginTop = "12px"; b.onclick = () => { state.work[kept.mode] = kept.work; state.own[kept.mode] = true; state.mode = kept.mode; kept = null; save(); load(); }; verdict.append(b); }
+};
+$("example").onclick = () => { const l = EXAMPLES[state.mode], n = ((state.work[state.mode].n ?? 0) + 1) % l.length; swap({ given: "", ...l[n], n }, false); };
+$("clear").onclick = () => { swap({ steps: "", given: "", n: state.work[state.mode].n }, true); steps.focus(); };
+load();
+}</script>
+</body>
+</html>
